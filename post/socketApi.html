@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>PersonalLearningBlog | PersonalLearningBlog</title><meta name="author" content="张浩南"><meta name="copyright" content="张浩南"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="title:SOCKET APIdate: 2026-12-9description:Linux 网络编程基础APIcover: &#x2F;images&#x2F;report.pngtags:	- socket api Linux 网络编程基础API5.1 socket地址API5.1.1 主机字节序和网络字节序判断机器字节序: 12345678910111213141516171819202">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PersonalLearningBlog">
+<meta property="og:url" content="https://butterful-jpg.github.io/post/socketApi">
+<meta property="og:site_name" content="PersonalLearningBlog">
+<meta property="og:description" content="title:SOCKET APIdate: 2026-12-9description:Linux 网络编程基础APIcover: &#x2F;images&#x2F;report.pngtags:	- socket api Linux 网络编程基础API5.1 socket地址API5.1.1 主机字节序和网络字节序判断机器字节序: 12345678910111213141516171819202">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://butterful-jpg.github.io/images/background.png">
+<meta property="article:published_time" content="2026-12-09T06:45:37.720Z">
+<meta property="article:modified_time" content="2026-12-09T06:49:19.096Z">
+<meta property="article:author" content="张浩南">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://butterful-jpg.github.io/images/background.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "",
+  "url": "https://butterful-jpg.github.io/post/socketApi",
+  "image": "https://butterful-jpg.github.io/images/background.png",
+  "datePublished": "2026-12-09T06:45:37.720Z",
+  "dateModified": "2026-12-09T06:49:19.096Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "张浩南",
+      "url": "https://butterful-jpg.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/favicon.ico"><link rel="canonical" href="https://butterful-jpg.github.io/post/socketApi"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'PersonalLearningBlog',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/background.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-layer-group"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">PersonalLearningBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">PersonalLearningBlog</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-layer-group"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Untitled</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-09T06:45:37.720Z" title="Created 2026-12-09 14:45:37">2026-12-09</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-09T06:49:19.096Z" title="Updated 2026-12-09 14:49:19">2026-12-09</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>title:SOCKET API<br>date: 2026-12-9<br>description:Linux 网络编程基础API<br>cover: &#x2F;images&#x2F;report.png<br>tags:<br>	- socket api</p>
+<h1 id="Linux-网络编程基础API"><a href="#Linux-网络编程基础API" class="headerlink" title="Linux 网络编程基础API"></a>Linux 网络编程基础API</h1><h2 id="5-1-socket地址API"><a href="#5-1-socket地址API" class="headerlink" title="5.1 socket地址API"></a>5.1 socket地址API</h2><h3 id="5-1-1-主机字节序和网络字节序"><a href="#5-1-1-主机字节序和网络字节序" class="headerlink" title="5.1.1 主机字节序和网络字节序"></a>5.1.1 主机字节序和网络字节序</h3><p>判断机器字节序:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">void</span> <span class="title function_">byteorder</span><span class="params">()</span></span><br><span class="line">&#123;</span><br><span class="line">	<span class="class"><span class="keyword">union</span></span></span><br><span class="line"><span class="class">	&#123;</span></span><br><span class="line">		<span class="type">short</span> value;</span><br><span class="line">		<span class="type">char</span> union_bytes[<span class="keyword">sizeof</span>(<span class="type">short</span>)];</span><br><span class="line">	&#125;test;</span><br><span class="line">	test.value = <span class="number">0x0102</span>;</span><br><span class="line">	<span class="keyword">if</span>( (test.union_bytes[<span class="number">0</span>] == <span class="number">1</span>) &amp;&amp; (test.union_bytes[<span class="number">1</span>] == <span class="number">2</span>) )</span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">printf</span>(<span class="string">&quot;big endian\n&quot;</span>);</span><br><span class="line">	&#125;</span><br><span class="line">	<span class="keyword">else</span> <span class="keyword">if</span>((test.union_bytes[<span class="number">0</span>] == <span class="number">0</span>) &amp;&amp; (test.union_bytes[<span class="number">1</span>] == <span class="number">1</span>))</span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">printf</span>(<span class="string">&quot;little endian\n&quot;</span>);</span><br><span class="line">	&#125;<span class="keyword">else</span></span><br><span class="line">	&#123;</span><br><span class="line">		<span class="built_in">printf</span>(<span class="string">&quot;unkown...&quot;</span>);</span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>主机字节序与网络字节序转换:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;netinet/in.h&gt;</span></span></span><br><span class="line"><span class="type">unsigned</span> <span class="type">long</span> <span class="type">int</span> <span class="title function_">htonl</span><span class="params">(usigned <span class="type">long</span> <span class="type">int</span> hostlong)</span>;</span><br><span class="line"><span class="type">unsigned</span> <span class="type">short</span> <span class="type">int</span> <span class="title function_">htons</span><span class="params">(<span class="type">unsigned</span> <span class="type">short</span> <span class="type">int</span> hostshort)</span>;</span><br><span class="line"><span class="type">unsigned</span> <span class="type">long</span> <span class="type">int</span> <span class="title function_">ntohl</span><span class="params">(<span class="type">unsigned</span> <span class="type">long</span> <span class="type">int</span> netlong)</span>;</span><br><span class="line"><span class="type">unsigned</span> <span class="type">short</span> <span class="type">int</span> <span class="title function_">ntols</span><span class="params">(<span class="type">unsigned</span> <span class="type">short</span> <span class="type">int</span> netshort)</span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-1-2-通用socket地址"><a href="#5-1-2-通用socket地址" class="headerlink" title="5.1.2 通用socket地址"></a>5.1.2 通用socket地址</h3><p>UNIX 本地域协议族使用如下专用 socket 地址结构体:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/socket.h&gt;</span></span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">sockaddr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">	<span class="type">sa_family_t</span> sa_family;</span><br><span class="line">	<span class="type">char</span> sa_data[<span class="number">14</span>];</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>TCP&#x2F;IP 协议族有 sockaddr_in 和 sockaddr_in6 两个专用 socket 地址结构体，它们分别用于 IPv4 和 IPv6：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">sockaddr_in</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">sa_family_t</span> sin_family;      <span class="comment">/* 地址族: AF_INET */</span></span><br><span class="line">    <span class="type">u_int16_t</span> sin_port;          <span class="comment">/* 端口号，要用网络字节序表示 */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">in_addr</span> <span class="title">sin_addr</span>;</span>     <span class="comment">/* IPv4 地址结构体，见下面 */</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">in_addr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">u_int32_t</span> s_addr;            <span class="comment">/* IPv4 地址，要用网络字节序表示 */</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">sockaddr_in6</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">sa_family_t</span> sin6_family;     <span class="comment">/* 地址族: AF_INET6 */</span></span><br><span class="line">    <span class="type">u_int16_t</span> sin6_port;         <span class="comment">/* 端口号，要用网络字节序表示 */</span></span><br><span class="line">    <span class="type">u_int32_t</span> sin6_flowinfo;     <span class="comment">/* 流信息，应设置为 0 */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">in6_addr</span> <span class="title">sin6_addr</span>;</span>   <span class="comment">/* IPv6 地址结构体，见下面 */</span></span><br><span class="line">    <span class="type">u_int32_t</span> sin6_scope_id;     <span class="comment">/* scope ID，尚处于实验阶段 */</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">in6_addr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">unsigned</span> <span class="type">char</span> sa_addr[<span class="number">16</span>];   <span class="comment">/* IPv6 地址，要用网络字节序表示 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>所有专用 socket 地址（以及 sockaddr_storage）类型的变量在实际使用时都需要转化为通用 socket 地址类型 sockaddr（强制转换即可），因为所有 socket 编程接口使用的地址参数的类型都是 sockaddr</p>
+<h3 id="5-1-3-专用socket地址"><a href="#5-1-3-专用socket地址" class="headerlink" title="5.1.3 专用socket地址"></a>5.1.3 专用socket地址</h3><h3 id="5-1-4-IP专用转换函数"><a href="#5-1-4-IP专用转换函数" class="headerlink" title="5.1.4 IP专用转换函数"></a>5.1.4 IP专用转换函数</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;arpa/inet.h&gt;</span></span></span><br><span class="line"><span class="type">in_addr_t</span> <span class="title function_">inet_addr</span><span class="params">(<span class="type">const</span> <span class="type">char</span>* strptr)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">inet_aton</span><span class="params">(<span class="type">const</span> <span class="type">char</span>* cp,<span class="keyword">struct</span> in_addr* inp)</span>;</span><br><span class="line"><span class="type">char</span>* <span class="title function_">inet_ntoa</span><span class="params">(<span class="keyword">struct</span> in_addr in)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>inet_addr 函数将用点分十进制字符串表示的 IPv4 地址转化为用网络字节序整数表示的 IPv4 地址。它失败时返回 INADDR_NONE<br>inet_aton 函数完成和 inet_addr 同样的功能，但是将转化结果存储于参数 inp 指向的地址结构中。它成功时返回 1，失败则返回 0</p>
+<p>inet_ntoa 函数将用网络字节序整数表示的 IPv4 地址转化为用点分十进制字符串表示的 IPv4 地址。但需要注意的是，该函数内部用一个静态变量存储转化结果，函数的返回值指向该静态内存，因此 inet_ntoa 是不可重入的:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">char</span>* szValue1 = inet_ntoa(<span class="string">&quot;1.2.3.4&quot;</span>);</span><br><span class="line"><span class="type">char</span>* szValue2 = inet_ntoa(<span class="string">&quot;10.194.71.60&quot;</span>);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;address 1: %s\n&quot;</span>, szValue1);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;address 2: %s\n&quot;</span>, szValue2);</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">运行这段代码，得到的结果是：</span><br><span class="line">address1: <span class="number">10.194</span>.<span class="number">71.60</span></span><br><span class="line">address2: <span class="number">10.194</span>.<span class="number">71.60</span></span><br></pre></td></tr></table></figure>
+
+<p>下面这对更新的函数也能完成和前面 3 个函数同样的功能，并且它们同时适用于 IPv4 地址和 IPv6 地址:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;arpa/inet.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">inet_pton</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">char</span>* src, <span class="type">void</span>* dst)</span>;</span><br><span class="line"><span class="type">const</span> <span class="type">char</span>* <span class="title function_">inet_ntop</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">void</span>* src, <span class="type">char</span>* dst, <span class="type">socklen_t</span> cnt)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>inet_pton 函数将用字符串表示的 IP 地址 src（用点分十进制字符串表示的 IPv4 地址或用十六进制字符串表示的 IPv6 地址）转换成用网络字节序整数表示的 IP 地址，并把转换结果存储于 dst 指向的内存中。其中，af 参数指定地址族，可以是 AF_INET 或者 AF_INET6。inet_pton 成功时返回 1，失败则返回 0 并设置 errno<br>inet_ntop 函数进行相反的转换，前三个参数的含义与 inet_pton 的参数相同，最后一个参数 cnt 指定目标存储单元的大小。下面的两个宏能帮助我们指定这个大小（分别用于 IPv4 和 IPv6）:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">#include &lt;netinet/in.h&gt;</span><br><span class="line">#define INET_ADDRSTRLEN 16</span><br><span class="line">#define INET6_ADDRSTRLEN 46</span><br></pre></td></tr></table></figure>
+
+<p>inet_ntop 成功时返回目标存储单元的地址，失败则返回 NULL 并设置 errno</p>
+<h2 id="5-8-数据读写"><a href="#5-8-数据读写" class="headerlink" title="5.8 数据读写"></a>5.8 数据读写</h2><h3 id="5-8-1TCP数据读写"><a href="#5-8-1TCP数据读写" class="headerlink" title="5.8.1TCP数据读写"></a>5.8.1TCP数据读写</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/types.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">recv</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags)</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">send</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">const</span> <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>flags 参数为数据收发提供了额外的控制，它可以取表 5-4 所示选项中的一个或几个的逻辑或</p>
+<table>
+<thead>
+<tr>
+<th>选项名</th>
+<th>含义</th>
+<th>send</th>
+<th>recv</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MSG_CONFIRM</td>
+<td>指示数据链路层协议持续监听对方的回应，直到得到答复。它仅能用于 SOCK_DGRAM 和 SOCK_RAW 类型的 socket</td>
+<td>Y</td>
+<td>N</td>
+</tr>
+<tr>
+<td>MSG_DONTROUTE</td>
+<td>不查看路由表，直接将数据发送给本地局域网内的主机。这表示发送者确切地知道目标主机就在本地网络上</td>
+<td>Y</td>
+<td>N</td>
+</tr>
+<tr>
+<td>MSG_DONTWAIT</td>
+<td>对 socket 的此次操作将是非阻塞的</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>MSG_MORE</td>
+<td>告诉内核应用程序还有更多数据要发送，内核将超时等待新数据写入 TCP 发送缓冲区后一并发送。这样可防止 TCP 发送过多小的报文段，从而提高传输效率</td>
+<td>Y</td>
+<td>N</td>
+</tr>
+<tr>
+<td>MSG_WAITALL</td>
+<td>读操作仅在读取到指定数量的字节后才返回</td>
+<td>N</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>MSG_PEEK</td>
+<td>窥探读缓存中的数据，此次操作不会导致这些数据被清除</td>
+<td>N</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>MSG_OOB</td>
+<td>发送或接受紧急数据</td>
+<td>Y</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>MSG_NOSIGNAL</td>
+<td>往读端关闭的管道或者 socket 连接中写数据时不引发 SIGPIPE 信号</td>
+<td>Y</td>
+<td>N</td>
+</tr>
+</tbody></table>
+<p>我们举例来说明如何使用这些选项。MSG_OOB 选项给应用程序提供了发送和接收带外数据的方法，如代码清单 5-6 和代码清单 5-7 所示</p>
+<h3 id="5-8-2-UDP数据读写"><a href="#5-8-2-UDP数据读写" class="headerlink" title="5.8.2 UDP数据读写"></a>5.8.2 UDP数据读写</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/types.h&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">recvfrom</span><span class="params">( <span class="type">int</span> sockfd, <span class="type">void</span>* buf, <span class="type">size_t</span> len, <span class="type">int</span> flags, <span class="keyword">struct</span> sockaddr* src_addr, <span class="type">socklen_t</span>* addrlen )</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">sendto</span><span class="params">( <span class="type">int</span> sockfd, <span class="type">const</span> <span class="type">void</span>* buf, <span class="type">size_t</span> len, <span class="type">int</span> flags, <span class="type">const</span> <span class="keyword">struct</span> sockaddr* dest_addr, <span class="type">socklen_t</span> addrlen )</span>;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>recvfrom 读取 sockfd 上的数据，buf 和 len 参数分别指定读缓冲区的位置和大小.因为 UDP 通信没有连接的概念，所以我们每次读取数据都需要获取发送端的 socket 地址，即参数 src_addr 所指的内容，addrlen 参数则指定该地址的长度</li>
+<li>sendto 往 sockfd 上写入数据，buf 和 len 参数分别指定写缓冲区的位置和大小.dest_addr 参数指定接收端的 socket 地址，addrlen 参数则指定该地址的长度</li>
+</ul>
+<p>这两个系统调用的 flags 参数以及返回值的含义均与 send&#x2F;recv 系统调用的 flags 参数及返回值相同<br>值得一提的是，recvfrom&#x2F;sendto 系统调用也可以用于面向连接（STREAM）的 socket 的数据读写，只需要把最后两个参数都设置为 NULL 以忽略发送端&#x2F;接收端的 socket 地址（因为我们已经和对方建立了连接，所以已经知道其 socket 地址了</p>
+<h3 id="5-8-3-通用数据读写函数"><a href="#5-8-3-通用数据读写函数" class="headerlink" title="5.8.3 通用数据读写函数"></a>5.8.3 通用数据读写函数</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">recvmsg</span><span class="params">( <span class="type">int</span> sockfd, <span class="keyword">struct</span> msghdr* msg, <span class="type">int</span> flags )</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">sendmsg</span><span class="params">( <span class="type">int</span> sockfd, <span class="keyword">struct</span> msghdr* msg, <span class="type">int</span> flags )</span>;</span><br></pre></td></tr></table></figure>
+
+<p>sockfd 参数指定被操作的目标 socket。msg 参数是 msghdr 结构体类型的指针，msghdr 结构体的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">msghdr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">void</span>* msg_name;           <span class="comment">/* socket 地址 */</span></span><br><span class="line">    <span class="type">socklen_t</span> msg_namelen;    <span class="comment">/* socket 地址的长度 */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">iovec</span>* <span class="title">msg_iov</span>;</span>    <span class="comment">/* 分散的内存块，见后文 */</span></span><br><span class="line">    <span class="type">int</span> msg_iovlen;           <span class="comment">/* 分散内存块的数量 */</span></span><br><span class="line">    <span class="type">void</span>* msg_control;        <span class="comment">/* 指向辅助数据的起始位置 */</span></span><br><span class="line">    <span class="type">socklen_t</span> msg_controllen; <span class="comment">/* 辅助数据的大小 */</span></span><br><span class="line">    <span class="type">int</span> msg_flags;            <span class="comment">/* 复制函数中的 flags 参数，并在调用过程中更新 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>msg_name 成员指向一个 socket 地址结构变量。它指定通信对方的 socket 地址。对于面向连接的 TCP 协议，该成员没有意义，必须被设置为 NULL。这是因为对数据流 socket 而言，对方的地址已经知道。msg_namelen 成员则指定了 msg_name 所指 socket 地址的长度</p>
+<p>msg_iov 成员是 iovec 结构体类型的指针，iovec 结构体的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">iovec</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">void</span> *iov_base;    <span class="comment">/* 内存起始地址 */</span></span><br><span class="line">    <span class="type">size_t</span> iov_len;    <span class="comment">/* 这块内存的长度 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>由上可见，iovec 结构体封装了一块内存的起始位置和长度。msg_iovlen 指定这样的 iovec 结构对象有多少个。对于 recvmsg 而言，数据将被读取并存放在 msg_iovlen 块分散的内存中，这些内存的位置和长度则由 msg_iov 指向的数组指定，这称为分散读（scatter read）；对于 sendmsg 而言，msg_iovlen 块分散内存中的数据将被一并发送，这称为集中写（gather write）。<br>msg_control 和 msg_controllen 成员用于辅助数据的传送。我们不详细讨论它们，仅在第 13 章介绍如何使用它们来实现在进程间传递文件描述符。<br>msg_flags 成员无须设定，它会复制 recvmsg&#x2F;sendmsg 的 flags 参数的内容以影响数据读写过程。recvmsg 还会在调用结束前，将某些更新后的标志设置到 msg_flags 中。<br>recvmsg&#x2F;sendmsg 的 flags 参数以及返回值的含义均与 send&#x2F;recv 的 flags 参数及返回值相同</p>
+<h2 id="5-9-带外数据"><a href="#5-9-带外数据" class="headerlink" title="5.9 带外数据"></a>5.9 带外数据</h2><p>代码清单 5-7 演示了 TCP 带外数据的接收方法。但在实际应用中，我们通常无法预期带外数据何时到来。好在 Linux 内核检测到 TCP 紧急标志时，将通知应用程序有带外数据需要接收。内核通知应用程序带外数据到达的两种常见方式是：I&#x2F;O 复用产生的异常事件和 SIGURG 信号。但是，即使应用程序得到了有带外数据需要接收的通知，还需要知道带外数据在数据流中的具体位置，才能准确接收带外数据。这一点可通过如下系统调用实现：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">#include &lt;sys/socket.h&gt;</span><br><span class="line">int sockatmark( int sockfd );</span><br></pre></td></tr></table></figure>
+
+<p>sockatmark 判断 sockfd 是否处于带外标记，即下一个被读取到的数据是否是带外数据。如果是，sockatmark 返回 1，此时我们就可以利用带 MSG_OOB 标志的 recv 调用来接收带外数据。如果不是，则 sockatmark 返回 0</p>
+<h2 id="5-10-地址信息函数"><a href="#5-10-地址信息函数" class="headerlink" title="5.10 地址信息函数"></a>5.10 地址信息函数</h2><p>在某些情况下，我们想知道一个连接 socket 的本端 socket 地址，以及远端的 socket 地址。下面这两个函数正是用于解决这个问题</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">getsockname</span><span class="params">( <span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr* address, <span class="type">socklen_t</span>* address_len )</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">getpeername</span><span class="params">( <span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr* address, <span class="type">socklen_t</span>* address_len )</span>;</span><br></pre></td></tr></table></figure>
+
+<p>getsockname 获取 sockfd 对应的本端 socket 地址，并将其存储于 address 参数指定的内存中，该 socket 地址的长度则存储于 address_len 参数指向的变量中。如果实际 socket 地址的长度大于 address 所指内存区的大小，那么该 socket 地址将被截断。getsockname 成功时返回 0，失败返回 -1 并设置 errno。<br>getpeername 获取 sockfd 对应的远端 socket 地址，其参数及返回值的含义与 getsockname 的参数及返回值相同</p>
+<h2 id="5-11-socket选项"><a href="#5-11-socket选项" class="headerlink" title="5.11 socket选项"></a>5.11 socket选项</h2><p>如果说 fcntl 系统调用是控制文件描述符属性的通用 POSIX 方法，那么下面两个系统调用则是专门用来读取和设置 socket 文件描述符属性的方法:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">#include &lt;sys/socket.h&gt;</span><br><span class="line">int getsockopt( int sockfd, int level, int option_name, void* option_value, socklen_t* restrict option_len );</span><br><span class="line">int setsockopt( int sockfd, int level, int option_name, const void* option_value, socklen_t option_len );</span><br></pre></td></tr></table></figure>
+
+<p>sockfd 参数指定被操作的目标 socket。level 参数指定要操作哪个协议的选项（即属性），比如 IPv4、IPv6、TCP 等。option_name 参数则指定选项的名字。我们在表 5-5 中列举了 socket 通信中几个比较常用的 socket 选项。option_value 和 option_len 参数分别是被操作选项的值和长度。不同的选项具有不同类型的值，如表 5-5 中“数据类型”一列所示:</p>
+<table>
+<thead>
+<tr>
+<th align="left">level</th>
+<th align="left">option_name</th>
+<th align="left">数据类型</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">SOL_SOCKET&#96;&#96;（通用 socket 选项，与协议无关）</td>
+<td align="left">SO_DEBUG</td>
+<td align="left">int</td>
+<td align="left">打开调试信息</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_REUSEADDR</td>
+<td align="left">int</td>
+<td align="left">重用本地地址</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_TYPE</td>
+<td align="left">int</td>
+<td align="left">获取 socket 类型</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_ERROR</td>
+<td align="left">int</td>
+<td align="left">获取并清除 socket 错误状态</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_DONTROUTE</td>
+<td align="left">int</td>
+<td align="left">不查看路由表，直接将数据发送给本地局域网内的主机。含义和 send 系统调用的 MSG_DONTROUTE 标志类似</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_RCVBUF</td>
+<td align="left">int</td>
+<td align="left">TCP 接收缓冲区大小</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_SNDBUF</td>
+<td align="left">int</td>
+<td align="left">TCP 发送缓冲区大小</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_KEEPALIVE</td>
+<td align="left">int</td>
+<td align="left">设周期性探测报文以维持连接</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_OOBINLINE</td>
+<td align="left">int</td>
+<td align="left">接收到的带外数据将停留在普通数据的输入队列中（在线存留），此时我们不能使用带 MSG_OOB 标志的读操作来读取带外数据（而应该像读取普通数据那样读取带外数据）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_LINGER</td>
+<td align="left">linger</td>
+<td align="left">若有数据待发送，则延迟关闭</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_RCVLOWAT</td>
+<td align="left">int</td>
+<td align="left">TCP 接收缓存区低水位标记</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_SNDLOWAT</td>
+<td align="left">int</td>
+<td align="left">TCP 发送缓存区低水位标记</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_RCVTIMEO</td>
+<td align="left">timeval</td>
+<td align="left">接收数据超时（见第 11 章）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SO_SNDTIMEO</td>
+<td align="left">timeval</td>
+<td align="left">发送数据超时（见第 11 章）</td>
+</tr>
+<tr>
+<td align="left">IPPRTO_IP(IPv4选项)</td>
+<td align="left">IP_TOS</td>
+<td align="left">int</td>
+<td align="left">服务类型</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">IP_TTL</td>
+<td align="left">int</td>
+<td align="left">存活时间</td>
+</tr>
+<tr>
+<td align="left">IPPROTO_IP6(IPv6选项)</td>
+<td align="left">IPV6_NEXTROP</td>
+<td align="left">in6_addr</td>
+<td align="left">下一跳 IP 地址</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">IPV6_RECVPKTINFO</td>
+<td align="left">int</td>
+<td align="left">接收分组信息</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">IPV6_DONTFRAG</td>
+<td align="left">int</td>
+<td align="left">禁止分片</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">IPV6_RECVTCLASS</td>
+<td align="left">int</td>
+<td align="left">接收通信类型</td>
+</tr>
+<tr>
+<td align="left">IPPROTO_TCP(TCP选项)</td>
+<td align="left">TCP_MAXSEG</td>
+<td align="left">int</td>
+<td align="left">TCP 最大报文段大小</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">TCP_NODELAY</td>
+<td align="left">int</td>
+<td align="left">禁止 Nagle 算法</td>
+</tr>
+</tbody></table>
+<p>getsockopt 和 setsockopt 这两个函数成功时返回 0，失败时返回 -1 并设置 errno。<br>值得指出的是，对服务器而言，有部分 socket 选项只能在调用 listen 系统调用前针对监听 socket 设置才有效。这是因为连接 socket 只能由 accept 调用返回，而 accept 从 listen 监听队列中接受的连接至少已经完成了 TCP 三次握手的前两个步骤（因为 listen 监听队列中的连接至少已进入 SYN_RCVD 状态，参见图 3-8 和代码清单 5-4），这说明服务器已经往被接受连接上发送出了 TCP 同步报文段。但有的 socket 选项却应该在 TCP 同步报文段中设置，比如 TCP 最大报文段选项（回忆 3.2.2 小节，该选项只能由同步报文段来发送）。对这种情况，Linux 给开发人员提供的解决方案是：对监听 socket 设置这些 socket 选项，那么 accept 返回的连接 socket 将自动继承这些选项。这些 socket 选项包括：SO_DEBUG、SO_DONTROUTE、SO_KEEPALIVE、SO_LINGER、SO_OOBINLINE、SO_RCVBUF、SO_SNDBUF、SO_SNDLOWAT、TCP_MAXSEG 和 TCP_NODELAY。而对客户端而言，这些 socket 选项则应该在调用 connect 函数之前设置，因为 connect 调用成功返回之后，TCP 三次握手已完成。<br>下面我们详细讨论部分重要的 socket 选项:</p>
+<h3 id="5-11-1-SO-REUSEADDR选项"><a href="#5-11-1-SO-REUSEADDR选项" class="headerlink" title="5.11.1 SO_REUSEADDR选项"></a>5.11.1 SO_REUSEADDR选项</h3><p>我们在 3.4.2 小节讨论过 TCP 连接的 TIME_WAIT 状态，并提到服务器程序可以通过设置 socket 选项 SO_REUSEADDR 来强制使用被处于 TIME_WAIT 状态的连接占用的 socket 地址，具体实现方法如代码清单 5-9 所示:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> sock = socket(PF_INET,SOCK_STREAM,<span class="number">0</span>);</span><br><span class="line">assert(sock != <span class="number">-1</span>);</span><br><span class="line"><span class="type">int</span> result = <span class="number">1</span>;</span><br><span class="line">setsockopt(sock,SOL_SOCKET,SOL_REUSEADDR,&amp;result,<span class="keyword">sizeof</span>(result);</span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> sockaddr_in address;</span><br><span class="line">bzero(&amp;address,<span class="keyword">sizeof</span>(address));</span><br><span class="line">address.sin_family = AF_INET;</span><br><span class="line">address.sin_port = htons(port);</span><br><span class="line">inet_pton(AF_INET,ip,&amp;address.sin_addr);</span><br><span class="line"><span class="type">int</span> ret = bind(sock,(<span class="keyword">struct</span> sockaddr*)&amp;address,<span class="keyword">sizeof</span>(address));</span><br></pre></td></tr></table></figure>
+
+<p>经过 setsockopt 的设置之后，即使 sock 处于 TIME_WAIT 状态，与之绑定的 socket 地址也可以立即被重用。此外，我们也可以通过修改内核参数 &#x2F;proc&#x2F;sys&#x2F;net&#x2F;ipv4&#x2F;tcp_tw_recycle 来快速回收被关闭的 socket，从而使得 TCP 连接根本就不进入 TIME_WAIT 状态，进而允许应用程序立即重用本地的 socket 地址</p>
+<h3 id="5-11-2-SO-RECVBUF和SO-SNDBUF选项"><a href="#5-11-2-SO-RECVBUF和SO-SNDBUF选项" class="headerlink" title="5.11.2 SO_RECVBUF和SO_SNDBUF选项"></a>5.11.2 SO_RECVBUF和SO_SNDBUF选项</h3><p>SO_RCVBUF 和 SO_SNDBUF 选项分别表示 TCP 接收缓冲区和发送缓冲区的大小。不过，当我们用 setsockopt 来设置 TCP 的接收缓冲区和发送缓冲区的大小时，系统都会将其值加倍，并且不得小于某个最小值。TCP 接收缓冲区的最小值是 256 字节，而发送缓冲区的最小值是 2048 字节（不过，不同的系统可能有不同的默认最小值）.系统这样做的主要目的是确保一个 TCP 连接拥有足够的空闲缓冲区来处理拥塞（比如快速重传算法就期望 TCP 接收缓冲区能至少容纳 4 个大小为 SMSS 的 TCP 报文段）。此外，我们可以直接修改内核参数 &#x2F;proc&#x2F;sys&#x2F;net&#x2F;ipv4&#x2F;tcp_rmem 和 &#x2F;proc&#x2F;sys&#x2F;net&#x2F;ipv4&#x2F;tcp_wmem 来强制 TCP 接收缓冲区和发送缓冲区的大小没有最小值限制。我们将在第 16 章讨论这两个内核参数。<br>下面我们编写一对客户端和服务器程序，如代码清单 5-10 和代码清单 5-11 所示，它们分别修改 TCP 发送缓冲区和接收缓冲区的大小</p>
+<h3 id="5-11-3-SO-RCVLOWAT-和-SO-SNDLOWAT-选项"><a href="#5-11-3-SO-RCVLOWAT-和-SO-SNDLOWAT-选项" class="headerlink" title="5.11.3 SO_RCVLOWAT 和 SO_SNDLOWAT 选项"></a>5.11.3 SO_RCVLOWAT 和 SO_SNDLOWAT 选项</h3><p>SO_RCVLOWAT 和 SO_SNDLOWAT 选项分别表示 TCP 接收缓冲区和发送缓冲区的低水位标记。它们一般被 I&#x2F;O 复用系统调用（见第 9 章）用来判断 socket 是否可读或可写。当 TCP 接收缓冲区中可读数据的总数大于其低水位标记时，I&#x2F;O 复用系统调用将通知应用程序可以从对应的 socket 上读取数据；当 TCP 发送缓冲区中的空闲空间（可以写入数据的空间）大于其低水位标记时，I&#x2F;O 复用系统调用将通知应用程序可以往对应的 socket 上写入数据。<br>默认情况下，TCP 接收缓冲区的低水位标记和 TCP 发送缓冲区的低水位标记均为 1 字节</p>
+<h3 id="5-11-4-SO-LINGER选项"><a href="#5-11-4-SO-LINGER选项" class="headerlink" title="5.11.4 SO_LINGER选项"></a>5.11.4 SO_LINGER选项</h3><p>SO_LINGER 选项用于控制 close 系统调用在关闭 TCP 连接时的行为。默认情况下，当我们使用 close 系统调用来关闭一个 socket 时，close 将立即返回，TCP 模块负责把该 socket 对应的 TCP 发送缓冲区中残留的数据发送给对方。<br>如表 5-5 所示，设置（获取）SO_LINGER 选项的值时，我们需要给 setsockopt（getsockopt）系统调用传递一个 linger 类型的结构体，其定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">linger</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">int</span> l_onoff;   <span class="comment">/* 开启(非0)还是关闭(0)该选项 */</span></span><br><span class="line">    <span class="type">int</span> l_linger;  <span class="comment">/* 滞留时间 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>l_onoff 等于 0。此时 SO_LINGER 选项不起作用，close 用默认行为来关闭 socket</li>
+<li>l_onoff 不为 0，l_linger 等于 0。此时 close 系统调用立即返回，TCP 模块将丢弃被关闭的 socket 对应的 TCP 发送缓冲区中残留的数据，同时给对方发送一个复位报文段（见 3.5.2 小节）。因此，这种情况给服务器提供了异常终止一个连接的方法</li>
+<li>l_onoff 不为 0，l_linger 大于 0。此时 close 的行为取决于两个条件：一是被关闭的 socket 对应的 TCP 发送缓冲区中是否还有残留的数据；二是该 socket 是阻塞的，还是非阻塞的。对于阻塞的 socket，close 将等待一段长为 l_linger 的时间，直到 TCP 模块发送完所有残留数据并得到对方的确认。如果这段时间内 TCP 模块没有发送完残留数据并得到对方的确认，那么 close 系统调用将返回 -1 并设置 errno 为 EWOULDBLOCK。如果 socket 是非阻塞的，close 将立即返回，此时我们需要根据其返回值和 errno 来判断残留数据是否已经发送完毕。关于阻塞和非阻塞，我们将在第 8 章讨论</li>
+</ul>
+<h2 id="5-12-网络信息API"><a href="#5-12-网络信息API" class="headerlink" title="5.12 网络信息API"></a>5.12 网络信息API</h2><p>socket 地址的两个要素，即 IP 地址和端口号，都是用数值表示的。这不便于记忆，也不便于扩展（比如从 IPv4 转移到 IPv6）。因此在前面的章节中，我们用主机名来访问同一台机器，而避免直接使用其 IP 地址。同样，我们用服务名称来代替端口号。比如，下面两条 telnet 命令具有完全相同的作用：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">telnet <span class="number">127.0</span>.<span class="number">0.1</span> <span class="number">80</span></span><br><span class="line">telnet localhost www</span><br></pre></td></tr></table></figure>
+
+<p>上面的例子中，telnet 客户端程序是通过调用某些网络信息 API 来实现主机名到 IP 地址的转换，以及服务名称到端口号的转换的。下面我们将讨论网络信息 API 中比较重要的几个.</p>
+<h3 id="5-12-1-gethostbyname-和-gethostbyaddr"><a href="#5-12-1-gethostbyname-和-gethostbyaddr" class="headerlink" title="5.12.1 gethostbyname 和 gethostbyaddr"></a>5.12.1 gethostbyname 和 gethostbyaddr</h3><p>gethostbyname 函数根据主机名称获取主机的完整信息，gethostbyaddr 函数根据 IP 地址获取主机的完整信息。gethostbyname 函数通常先在本地的 &#x2F;etc&#x2F;hosts 配置文件中查找主机，如果没有找到，再去访问 DNS 服务器。这些在前面章节中都讨论过。这两个函数的定义如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="keyword">struct</span> hostent* <span class="title function_">gethostbyname</span><span class="params">( <span class="type">const</span> <span class="type">char</span>* name )</span>;</span><br><span class="line"><span class="keyword">struct</span> hostent* <span class="title function_">gethostbyaddr</span><span class="params">( <span class="type">const</span> <span class="type">void</span>* addr, <span class="type">size_t</span> len, <span class="type">int</span> type )</span>;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">hostent</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">char</span>* h_name;        <span class="comment">/* 主机名 */</span></span><br><span class="line">    <span class="type">char</span>** h_aliases;    <span class="comment">/* 主机别名列表，可能有多个 */</span></span><br><span class="line">    <span class="type">int</span> h_addrtype;      <span class="comment">/* 地址类型（地址族）*/</span></span><br><span class="line">    <span class="type">int</span> h_length;        <span class="comment">/* 地址长度 */</span></span><br><span class="line">    <span class="type">char</span>** h_addr_list;  <span class="comment">/* 按网络字节序列出的主机 IP 地址列表 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>name 参数指定目标主机的主机名，addr 参数指定目标主机的 IP 地址，len 参数指定 addr 所指 IP 地址的长度，type 参数指定 addr 所指 IP 地址的类型，其合法取值包括 AF_INET（用于 IPv4 地址）和 AF_INET6（用于 IPv6 地址）。<br>这两个函数返回的都是 hostent 结构体类型的指针，hostent 结构体的定义如下:</p>
+<h3 id="5-12-2-getservbyname-和-getservbyport"><a href="#5-12-2-getservbyname-和-getservbyport" class="headerlink" title="5.12.2 getservbyname 和 getservbyport"></a>5.12.2 getservbyname 和 getservbyport</h3><p>getservbyname 函数根据名称获取某个服务的完整信息，getservbyport 函数根据端口号获取某个服务的完整信息。它们实际上都是通过读取 &#x2F;etc&#x2F;services 文件来获取服务的信息的。这两个函数的定义如下：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="keyword">struct</span> servent* <span class="title function_">getservbyname</span><span class="params">( <span class="type">const</span> <span class="type">char</span>* name, <span class="type">const</span> <span class="type">char</span>* proto )</span>;</span><br><span class="line"><span class="keyword">struct</span> servent* <span class="title function_">getservbyport</span><span class="params">( <span class="type">int</span> port, <span class="type">const</span> <span class="type">char</span>* proto )</span>;</span><br></pre></td></tr></table></figure>
+
+<p>name 参数指定目标服务的名字，port 参数指定目标服务对应的端口号。proto 参数指定服务类型，给它传递 “tcp” 表示获取流服务，给它传递 “udp” 表示获取数据报服务，给它传递 NULL 则表示获取所有类型的服务</p>
+<p>这两个函数返回的都是 servent 结构体类型的指针，结构体 servent 的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">servent</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">char</span>* s_name;     <span class="comment">/* 服务名称 */</span></span><br><span class="line">    <span class="type">char</span>** s_aliases; <span class="comment">/* 服务的别名列表，可能有多个 */</span></span><br><span class="line">    <span class="type">int</span> s_port;       <span class="comment">/* 端口号 */</span></span><br><span class="line">    <span class="type">char</span>* s_proto;    <span class="comment">/* 服务类型，通常是 tcp 或者 udp */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>下面我们通过主机名和服务名来访问目标服务器上的 daytime 服务，以获取该机器上的系统时间，如代码清单 5-12 所示</p>
+<p>需要指出的是，上面讨论的 4 个函数都是不可重入的，即非线程安全的。不过 netdb.h 头文件给出了它们的可重入版本。正如 Linux 下所有其他函数的可重入版本的命名规则那样，这些函数的函数名是在原函数名尾部加上 _r（re-entrant）</p>
+<h3 id="5-12-3-getaddrinfo"><a href="#5-12-3-getaddrinfo" class="headerlink" title="5.12.3 getaddrinfo"></a>5.12.3 getaddrinfo</h3><p>getaddrinfo 函数既能通过主机名获得 IP 地址（内部使用的是 gethostbyname 函数），也能通过服务名获得端口号（内部使用的是 getservbyname 函数）。它是否可重入取决于其内部调用的 gethostbyname 和 getservbyname 函数是否是它们的可重入版本。该函数的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">getaddrinfo</span><span class="params">( <span class="type">const</span> <span class="type">char</span>* hostname, <span class="type">const</span> <span class="type">char</span>* service, </span></span><br><span class="line"><span class="params">                 <span class="type">const</span> <span class="keyword">struct</span> addrinfo* hints, <span class="keyword">struct</span> addrinfo** result )</span>;</span><br></pre></td></tr></table></figure>
+
+<p>hostname 参数可以接收主机名，也可以接收字符串表示的 IP 地址（IPv4 采用点分十进制字符串，IPv6 则采用十六进制字符串）。同样，service 参数可以接收服务名，也可以接收字符串表示的十进制端口号。hints 参数是应用程序给 getaddrinfo 的一个提示，可以对 getaddrinfo 的输出进行更精确的控制。hints 参数可以被设置为 NULL，表示允许 getaddrinfo 反馈任何可用的结果。result 参数指向一个链表，该链表用于存储 getaddrinfo 反馈的结果。<br>getaddrinfo 反馈的每一条结果都是 addrinfo 结构体类型的对象。结构体 addrinfo 的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">addrinfo</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">int</span> ai_flags;          <span class="comment">/* 见后文 */</span></span><br><span class="line">    <span class="type">int</span> ai_family;         <span class="comment">/* 地址族 */</span></span><br><span class="line">    <span class="type">int</span> ai_socktype;       <span class="comment">/* 套接字类型，SOCK_STREAM 或 SOCK_DGRAM */</span></span><br><span class="line">    <span class="type">int</span> ai_protocol;       <span class="comment">/* 见后文 */</span></span><br><span class="line">    <span class="type">socklen_t</span> ai_addrlen;  <span class="comment">/* socket 地址 ai_addr 的长度 */</span></span><br><span class="line">    <span class="type">char</span>* ai_canonname;    <span class="comment">/* 主机的别名 */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">sockaddr</span>* <span class="title">ai_addr</span>;</span> <span class="comment">/* 指向 socket 地址 */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">addrinfo</span>* <span class="title">ai_next</span>;</span> <span class="comment">/* 指向下一个 sockaddr 结构的对象 */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>该结构体中，ai_protocol 成员是指具体的网络协议，其含义和 socket 系统调用的第三个参数相同，它通常被设置为 0。ai_flags 成员可以取表 5-6 中的标志的按位或</p>
+<table>
+<thead>
+<tr>
+<th align="left">选项</th>
+<th align="left">含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">AI_PASSIVE</td>
+<td align="left">在 hints 参数中设置，表示调用者是否会将取得的 socket 地址用于被动打开。服务器通常需要设置它，表示接受任何本地 socket 地址上的服务请求。客户端程序不能设置它</td>
+</tr>
+<tr>
+<td align="left">AI_CANONNAME</td>
+<td align="left">在 hints 参数中设置，告诉 getaddrinfo 函数返回主机的别名</td>
+</tr>
+<tr>
+<td align="left">AI_NUMERICHOST</td>
+<td align="left">在 hints 参数中设置，表示 hostname 必须是用字符串表示的 IP 地址，从而避免了 DNS 查询</td>
+</tr>
+<tr>
+<td align="left">AI_NUMERICSERV</td>
+<td align="left">在 hints 参数中设置，强制 service 参数使用十进制端口号的字符串形式，而不能是服务名</td>
+</tr>
+<tr>
+<td align="left">AI_V4MAPPED</td>
+<td align="left">在 hints 参数中设置。如果 ai_family 被设置为 AF_INET6，那么当没有满足条件的 IPv6 地址被找到时，将 IPv4 地址映射为 IPv6 地址</td>
+</tr>
+<tr>
+<td align="left">AI_ALL</td>
+<td align="left">必须和 AI_V4MAPPED 同时使用，否则将被忽略。表示同时返回符合条件的 IPv6 地址以及由 IPv4 地址映射得到的 IPv6 地址</td>
+</tr>
+<tr>
+<td align="left">AI_ADDRCONFIG</td>
+<td align="left">仅当至少配置有一个 IPv4 地址（除了回路地址）时，才返回 IPv4 地址信息；同样，仅当至少配置有一个 IPv6 地址（除了回路地址）时，才返回 IPv6 地址。它和 AI_V4MAPPED 是互斥的</td>
+</tr>
+</tbody></table>
+<p>当我们使用 hints 参数的时候，可以设置其 ai_flags、ai_family、ai_socktype 和 ai_protocol 四个字段，其他字段则必须被设置为 NULL。例如，代码清单 5-13 利用了 hints 参数获取主机 ernest-laptop 上的 “daytime” 流服务信息</p>
+<p>代码清单 5-13 使用 getaddrinfo 函数</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">addrinfo</span> <span class="title">hints</span>;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">addrinfo</span>* <span class="title">res</span>;</span></span><br><span class="line"></span><br><span class="line">bzero( &amp;hints, <span class="keyword">sizeof</span>( hints ) );</span><br><span class="line">hints.ai_socktype = SOCK_STREAM;</span><br><span class="line">getaddrinfo( <span class="string">&quot;ernest-laptop&quot;</span>, <span class="string">&quot;daytime&quot;</span>, &amp;hints, &amp;res );</span><br></pre></td></tr></table></figure>
+
+<p>从代码清单 5-13 中我们能分析出，getaddrinfo 将隐式地分配堆内存（可以通过 valgrind 等工具查看）。因为 res 指针原本是没有指向一块合法内存的，所以，getaddrinfo 调用结束后，我们必须使用如下配对函数来释放这块内存:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="type">void</span> <span class="title function_">freeaddrinfo</span><span class="params">( <span class="keyword">struct</span> addrinfo* res )</span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-12-4-getnameinfo"><a href="#5-12-4-getnameinfo" class="headerlink" title="5.12.4 getnameinfo"></a>5.12.4 getnameinfo</h3><p>getnameinfo 函数能通过 socket 地址同时获得以字符串表示的主机名（内部使用的是 gethostbyaddr 函数）和服务名（内部使用的是 getservbyport 函数）。它是否可重入取决于其内部调用的 gethostbyaddr 和 getservbyport 函数是否是它们的可重入版本。该函数的定义如下:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">getnameinfo</span><span class="params">( <span class="type">const</span> <span class="keyword">struct</span> sockaddr* sockaddr, <span class="type">socklen_t</span> addrlen, </span></span><br><span class="line"><span class="params">                 <span class="type">char</span>* host, <span class="type">socklen_t</span> hostlen, <span class="type">char</span>* serv, <span class="type">socklen_t</span> servlen, <span class="type">int</span> flags )</span>;</span><br></pre></td></tr></table></figure>
+
+<p>getnameinfo 将返回的主机名存储在 host 参数指向的缓存中，将服务名存储在 serv 参数指向的缓存中，hostlen 和 servlen 参数分别指定这两块缓存的长度。flags 参数控制 getnameinfo 的行为，它可以接收表 5-7 中的选项</p>
+<table>
+<thead>
+<tr>
+<th align="left">选项</th>
+<th align="left">含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">NI_NAMEREQD</td>
+<td align="left">如果通过 socket 地址不能获得主机名，则返回一个错误</td>
+</tr>
+<tr>
+<td align="left">NI_DGRAM</td>
+<td align="left">返回数据报服务。大部分同时支持流和数据报的服务使用相同的端口号来提供这两种服务，但端口 512~514 是例外。比如 TCP 的 514 端口提供的是 shell 登录服务，而 UDP 的 514 端口提供的是 syslog 服务（参见 &#x2F;etc&#x2F;services 文件）</td>
+</tr>
+<tr>
+<td align="left">NI_NUMERICHOST</td>
+<td align="left">返回字符串表示的 IP 地址，而不是主机名</td>
+</tr>
+<tr>
+<td align="left">NI_NUMERICSERV</td>
+<td align="left">返回字符串表示的十进制端口号，而不是服务名</td>
+</tr>
+<tr>
+<td align="left">NI_NOFQDN</td>
+<td align="left">仅返回主机域名的第一部分。比如对主机名 nebula.testing.com，getnameinfo</td>
+</tr>
+</tbody></table>
+<p>getaddrinfo 和 getnameinfo 函数成功时返回 0，失败则返回错误码，可能的错误码如表 5-8 所示</p>
+<p>表 5-8 getaddrinfo 和 getnameinfo 返回的错误码:</p>
+<table>
+<thead>
+<tr>
+<th align="left">选项</th>
+<th align="left">含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">EAI_AGAIN</td>
+<td align="left">调用临时失败，提示应用程序过后再试</td>
+</tr>
+<tr>
+<td align="left">EAI_BADFLAGS</td>
+<td align="left">非法的 ai_flags 值</td>
+</tr>
+<tr>
+<td align="left">EAI_FAIL</td>
+<td align="left">名称解析失败</td>
+</tr>
+<tr>
+<td align="left">EAI_FAMILY</td>
+<td align="left">不支持的 ai_family 参数</td>
+</tr>
+<tr>
+<td align="left">EAI_MEMORY</td>
+<td align="left">内存分配失败</td>
+</tr>
+<tr>
+<td align="left">EAI_NONAME</td>
+<td align="left">非法的主机名或服务名</td>
+</tr>
+<tr>
+<td align="left">EAI_OVERFLOW</td>
+<td align="left">用户提供的缓冲区溢出。仅发生在 getnameinfo 调用中</td>
+</tr>
+<tr>
+<td align="left">EAI_SERVICE</td>
+<td align="left">没有支持的服务，比如用数据报服务类型来查找 ssh 服务。因为 ssh 服务只能使用流服务</td>
+</tr>
+<tr>
+<td align="left">EAI_SOCKTYPE</td>
+<td align="left">不支持的服务类型。如果 hints.ai_socktype 和 hints.ai_protocol 不一致，比如前者指定 SOCK_DGRAM，而后者使用的是 IPPROTO_TCP，则会触发这类错误</td>
+</tr>
+<tr>
+<td align="left">EAI_SYSTEM</td>
+<td align="left">系统错误，错误值存储在 errno 中</td>
+</tr>
+</tbody></table>
+<p>Linux 下 strerror 函数能将数值错误码 errno 转换成易读的字符串形式。同样，下面的函数可将表 5-8 中的错误码转换成其字符串形式:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;netdb.h&gt;</span></span></span><br><span class="line"><span class="type">const</span> <span class="type">char</span>* <span class="title function_">gai_strerror</span><span class="params">( <span class="type">int</span> error )</span>;</span><br></pre></td></tr></table></figure>
+
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://butterful-jpg.github.io">张浩南</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://butterful-jpg.github.io/post/socketApi">https://butterful-jpg.github.io/post/socketApi</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/images/background.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/post/myfirstBlog" title="搭建一个github博客"><img class="cover" src="/images/myfirstBlog.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">搭建一个github博客</div></div><div class="info-2"><div class="info-item-1">用Hexo搭建一个属于自己的github博客</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/background.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">张浩南</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">3</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Linux-%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80API"><span class="toc-number">1.</span> <span class="toc-text">Linux 网络编程基础API</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-socket%E5%9C%B0%E5%9D%80API"><span class="toc-number">1.1.</span> <span class="toc-text">5.1 socket地址API</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-1-%E4%B8%BB%E6%9C%BA%E5%AD%97%E8%8A%82%E5%BA%8F%E5%92%8C%E7%BD%91%E7%BB%9C%E5%AD%97%E8%8A%82%E5%BA%8F"><span class="toc-number">1.1.1.</span> <span class="toc-text">5.1.1 主机字节序和网络字节序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-2-%E9%80%9A%E7%94%A8socket%E5%9C%B0%E5%9D%80"><span class="toc-number">1.1.2.</span> <span class="toc-text">5.1.2 通用socket地址</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-3-%E4%B8%93%E7%94%A8socket%E5%9C%B0%E5%9D%80"><span class="toc-number">1.1.3.</span> <span class="toc-text">5.1.3 专用socket地址</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-4-IP%E4%B8%93%E7%94%A8%E8%BD%AC%E6%8D%A2%E5%87%BD%E6%95%B0"><span class="toc-number">1.1.4.</span> <span class="toc-text">5.1.4 IP专用转换函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-8-%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%86%99"><span class="toc-number">1.2.</span> <span class="toc-text">5.8 数据读写</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-1TCP%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%86%99"><span class="toc-number">1.2.1.</span> <span class="toc-text">5.8.1TCP数据读写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-2-UDP%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%86%99"><span class="toc-number">1.2.2.</span> <span class="toc-text">5.8.2 UDP数据读写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-3-%E9%80%9A%E7%94%A8%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%86%99%E5%87%BD%E6%95%B0"><span class="toc-number">1.2.3.</span> <span class="toc-text">5.8.3 通用数据读写函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-9-%E5%B8%A6%E5%A4%96%E6%95%B0%E6%8D%AE"><span class="toc-number">1.3.</span> <span class="toc-text">5.9 带外数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-10-%E5%9C%B0%E5%9D%80%E4%BF%A1%E6%81%AF%E5%87%BD%E6%95%B0"><span class="toc-number">1.4.</span> <span class="toc-text">5.10 地址信息函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-11-socket%E9%80%89%E9%A1%B9"><span class="toc-number">1.5.</span> <span class="toc-text">5.11 socket选项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-11-1-SO-REUSEADDR%E9%80%89%E9%A1%B9"><span class="toc-number">1.5.1.</span> <span class="toc-text">5.11.1 SO_REUSEADDR选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-11-2-SO-RECVBUF%E5%92%8CSO-SNDBUF%E9%80%89%E9%A1%B9"><span class="toc-number">1.5.2.</span> <span class="toc-text">5.11.2 SO_RECVBUF和SO_SNDBUF选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-11-3-SO-RCVLOWAT-%E5%92%8C-SO-SNDLOWAT-%E9%80%89%E9%A1%B9"><span class="toc-number">1.5.3.</span> <span class="toc-text">5.11.3 SO_RCVLOWAT 和 SO_SNDLOWAT 选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-11-4-SO-LINGER%E9%80%89%E9%A1%B9"><span class="toc-number">1.5.4.</span> <span class="toc-text">5.11.4 SO_LINGER选项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-12-%E7%BD%91%E7%BB%9C%E4%BF%A1%E6%81%AFAPI"><span class="toc-number">1.6.</span> <span class="toc-text">5.12 网络信息API</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-12-1-gethostbyname-%E5%92%8C-gethostbyaddr"><span class="toc-number">1.6.1.</span> <span class="toc-text">5.12.1 gethostbyname 和 gethostbyaddr</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-12-2-getservbyname-%E5%92%8C-getservbyport"><span class="toc-number">1.6.2.</span> <span class="toc-text">5.12.2 getservbyname 和 getservbyport</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-12-3-getaddrinfo"><span class="toc-number">1.6.3.</span> <span class="toc-text">5.12.3 getaddrinfo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-12-4-getnameinfo"><span class="toc-number">1.6.4.</span> <span class="toc-text">5.12.4 getnameinfo</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/socketApi" title="Untitled">Untitled</a><time datetime="2026-12-09T06:45:37.720Z" title="Created 2026-12-09 14:45:37">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/myfirstBlog" title="搭建一个github博客"><img src="/images/myfirstBlog.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="搭建一个github博客"/></a><div class="content"><a class="title" href="/post/myfirstBlog" title="搭建一个github博客">搭建一个github博客</a><time datetime="2026-11-27T16:00:00.000Z" title="Created 2026-11-28 00:00:00">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/report" title="典型灾害事故应急分析——江苏响水&quot;3·21&quot;特别重大爆炸事故"><img src="/images/report.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="典型灾害事故应急分析——江苏响水&quot;3·21&quot;特别重大爆炸事故"/></a><div class="content"><a class="title" href="/post/report" title="典型灾害事故应急分析——江苏响水&quot;3·21&quot;特别重大爆炸事故">典型灾害事故应急分析——江苏响水&quot;3·21&quot;特别重大爆炸事故</a><time datetime="2026-11-26T16:00:00.000Z" title="Created 2026-11-27 00:00:00">2026-11-27</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 张浩南</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"></div><script src="/js/mouse-effect.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
